@@ -6,43 +6,56 @@
 /*   By: hadubois <hadubois@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/12/04 08:24:26 by hadubois          #+#    #+#             */
-/*   Updated: 2024/12/04 09:13:48 by hadubois         ###   ########.fr       */
+/*   Updated: 2024/12/04 11:55:42 by hadubois         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
 
-char	*ft_find_eol(char *str)
+int	ft_size(char *str)
 {
-	char	*buf;
 	int		i;
 
 	if (!str)
-		return (NULL);
+		return (0);
 	i = 0;
 	while (str[i])
 	{
-		if (str[i] == '\n');
-			exit;
+		if (str[i] == '\n')
+			break ;
+		i++;
 	}
-	buf = malloc(sizeof(char) * (i + 1));
-	if (!buf)
-		return (NULL);
+	return (i);
 }
 
 char	*get_next_line(int fd)
 {
 	static int	BUFFER_SIZE = 42;
-	char		*buf;
+	char		*temp_buf;
+	char		*result;
 	int			read_outp;
-
-	buf = malloc(sizeof(char) * BUFFER_SIZE);
-		if (!buf)
+	int			nb;
+	int			j;
+//lecture fd;
+	temp_buf = malloc(sizeof(char) * BUFFER_SIZE);
+		if (!temp_buf)
 			return (NULL);
-	read_outp = read(fd, buf, BUFFER_SIZE);
+	read_outp = read(fd, temp_buf, BUFFER_SIZE);
 	if (read_outp == -1)
 		return (NULL);
-	printf(">%s\n", buf);
-	ft_find_eol(buf);
-	return (buf);
+	printf("temporary buf> %s", temp_buf);
+//retour de la premiere ligne
+	nb = ft_size(temp_buf);
+	printf("\nnb> %d\n", nb);
+	result = malloc(sizeof(char) * (nb + 1));
+	if (!result)
+		return (NULL);
+	result[nb] = '\0';
+	j = -1;
+	while (++j < nb)
+	{
+		result[j] = temp_buf[j];
+	}
+	printf("\nfinal buf>%s\n", result);
+	return (result);
 }
