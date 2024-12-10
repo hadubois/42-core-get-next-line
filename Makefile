@@ -13,6 +13,9 @@ $(NAME) : $(OBJ_FILES)
 	@echo "##############get next line###############\n"
 	@./$(NAME)
 
+v : all
+	@valgrind --leak-check=full ./$(NAME)
+
 %.o : %.c
 	@$(CC) $(CFLAGS) -o $@ -c $^
 
@@ -22,4 +25,4 @@ fclean :
 
 re : fclean all
 
-.PHONY : all fclean re
+.PHONY : all fclean re v

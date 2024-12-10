@@ -6,71 +6,82 @@
 /*   By: hadubois <hadubois@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/12/04 08:24:26 by hadubois          #+#    #+#             */
-/*   Updated: 2024/12/04 16:01:36 by hadubois         ###   ########.fr       */
+/*   Updated: 2024/12/10 08:48:17 by hadubois         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
 
-int	ft_size(char *str)
+static char	*ft_read(int fd, char *s_buffer, char *read_buffer)
 {
-	int		i;
+	int		b_read;
+	char	*tmp;
 
-	i = 0;
-	if (!str || str[i] == '\0')
-		return (0);
-	while (str[i])
+	b_read = 1;
+	while (b_read > 0)
 	{
-		if (str[i] == '\n')
+		b_read = read(fd, read_buffer, BUFFER_SIZE);
+		if (b_read == -1)
+		{
+			free(s_buffer);
+			return (NULL);
+		}
+		else if (b_read == 0)
 			break ;
-		i++;
+		read_buffer[b_read] = 0;
+		if (!s_buffer)
+			s_buffer = ft_strdup("");
+		tmp = s_buffer;
+		s_buffer = ft_strjoin(tmp, read_buffer);
+		free(tmp);
+		tmp = NULL;
+		if (ft_strchr(read_buffer, '\n'))
+			break ;
 	}
-	return (i);
+	return (s_buffer);
 }
 
-char	*ft_fill_line(char *buf, int nb)
+static char	*ft_extract(char *line_buffer)
 {
-	char	*result;
-	int		j;
+	char	*s_buffer;
+	ssize_t	i;
 
-	result = malloc(sizeof(char) * (nb + 1));
-	if (!result)
+	i = 0;
+	while (line_buffer[i] != '\n' && line_buffer[i] != '\0')
+		i++;
+	if (line_buffer[i] == 0 || line_buffer[1] == 0)
 		return (NULL);
-	j = -1;
-	while (++j < nb)
+	s_buffer = ft_substr(line_buffer, i + 1, ft_strlen(line_buffer) - i);
+	if (*s_buffer == 0)
 	{
-		result[j] = buf[j];
+		free(s_buffer);
+		s_buffer = NULL;
 	}
-	return (result);
+	line_buffer[i + 1] = 0;
+	return (s_buffer);
 }
 
 char	*get_next_line(int fd)
 {
-	int			BUFFER_SIZE = 42;
-	char		*temp_buf;
-	static char	*result;
-	int			read_outp;
-	int			nb;
+	static char	*s_buffer;
+	char		*line;
+	char		*read_buffer;
 
-	temp_buf = malloc(sizeof(char) * BUFFER_SIZE);
-		if (!temp_buf)
-			return (NULL);
-
-	read_outp = -1;
-	while (read_outp != 0)
+	if (fd < 0 || BUFFER_SIZE <= 0 || read(fd, 0, 0) < 0)
 	{
-		read_outp = read(fd, temp_buf, BUFFER_SIZE);
-		if (read_outp == -1)
-		{
-			printf("READ_FAILURE");
-			return (NULL);
-		}
-		nb = ft_size(temp_buf);
-		result = malloc(sizeof(char) * (nb + 1));
-		if (!result)
+		free(s_buffer);
+		s_buffer = NULL;
+		read_buffer = NULL;
 		return (NULL);
-		result[nb] = '\0';
-		printf("\nfinal buf>%s\n\n", result);
 	}
-	return (result);
+	read_buffer = (char *)malloc((BUFFER_SIZE + 1) * sizeof(char));
+	if (!read_buffer)
+		return (NULL);
+	line = ft_read(fd, s_buffer, read_buffer);
+	free(read_buffer);
+	read_buffer = NULL;
+	if (!line)
+		return (NULL);
+	s_buffer = ft_extract(line);
+	return (line);
 }
