@@ -5,8 +5,8 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: hadubois <hadubois@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/12/09 14:45:48 by hadubois          #+#    #+#             */
-/*   Updated: 2024/12/10 08:26:05 by hadubois         ###   ########.fr       */
+/*   Created: 2024/12/14 10:45:06 by hadubois          #+#    #+#             */
+/*   Updated: 2024/12/14 17:04:48 by hadubois         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,8 @@ size_t	ft_strlen(const char *s)
 {
 	size_t	i;
 
+	if (!s)
+		return (0);
 	i = 0;
 	while (s[i])
 		i ++;
@@ -24,20 +26,52 @@ size_t	ft_strlen(const char *s)
 
 char	*ft_strchr(const char *s, int c)
 {
-	int				i;
-	unsigned char	uc;
+	int		i;
+	char	*index;
 
-	uc = (unsigned char)c;
+	if (!s)
+		return (NULL);
 	i = 0;
+	index = (char *)s;
 	while (s[i])
 	{
-		if (s[i] == uc)
-			return ((char *)&s[i]);
+		if ((unsigned char)c == s[i])
+			return (index);
 		i++;
+		index++;
 	}
-	if (s[i] == uc)
-		return ((char *)&s[i]);
+	if ((unsigned char)c == '\0')
+		return (index);
 	return (NULL);
+}
+
+char	*ft_strjoin(const char *s1, const char *s2)
+{
+	char	*res;
+	ssize_t	i;
+	size_t	j;
+
+	if (!s1 && !s2)
+		return (NULL);
+	if (!s1)
+		return (ft_strdup(s2));
+	if (!s2)
+		return (ft_strdup(s1));
+	res = malloc(sizeof(char) * (ft_strlen(s1) + ft_strlen(s2) + 1));
+	if (!res)
+		return (NULL);
+	i = -1;
+	while (s1[++i])
+		res[i] = s1[i];
+	j = 0;
+	while (s2[j])
+	{
+		res[i] = s2[j];
+		++i;
+		++j;
+	}
+	res[i] = '\0';
+	return (res);
 }
 
 char	*ft_strdup(const char *s)
@@ -45,6 +79,8 @@ char	*ft_strdup(const char *s)
 	int		i;
 	char	*s1;
 
+	if (!s)
+		return (NULL);
 	i = 0;
 	s1 = malloc(sizeof(char) * (ft_strlen(s) + 1));
 	if (s1 == NULL)
@@ -56,55 +92,4 @@ char	*ft_strdup(const char *s)
 		i++;
 	}
 	return (s1);
-}
-
-char	*ft_strjoin(char const *s1, char const *s2)
-{
-	size_t	len1;
-	size_t	len2;
-	size_t	i;
-	char	*s3;
-
-	if (!s1 || !s2)
-		return (NULL);
-	len1 = ft_strlen(s1);
-	len2 = ft_strlen(s2);
-	s3 = malloc(sizeof(char) * (len1 + len2 + 1));
-	if (!s3)
-		return (NULL);
-	i = 0;
-	while (i < len1)
-	{
-		s3[i] = s1[i];
-		i++;
-	}
-	while (i - len1 < len2)
-	{
-		s3[i] = s2[i - len1];
-		i++;
-	}
-	s3[i] = '\0';
-	return (s3);
-}
-
-char	*ft_substr(char const *s, unsigned int start, size_t len)
-{
-	size_t	i;
-	char	*substr;
-
-	i = 0;
-	if (!s || start >= ft_strlen(s))
-		return (ft_strdup(""));
-	if (len > ft_strlen(s + start))
-		len = ft_strlen(s + start);
-	substr = malloc(sizeof(char) * (len + 1));
-	if (!substr)
-		return (NULL);
-	while (i < len)
-	{
-		substr[i] = s[start + i];
-		i++;
-	}
-	substr[i] = '\0';
-	return (substr);
 }

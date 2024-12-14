@@ -5,83 +5,156 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: hadubois <hadubois@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/12/04 08:24:26 by hadubois          #+#    #+#             */
-/*   Updated: 2024/12/10 08:48:17 by hadubois         ###   ########.fr       */
+/*   Created: 2024/12/14 10:43:09 by hadubois          #+#    #+#             */
+/*   Updated: 2024/12/14 17:35:09 by hadubois         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
 
-static char	*ft_read(int fd, char *s_buffer, char *read_buffer)
+char	*ft_read(int fd, char *stach)
 {
-	int		b_read;
-	char	*tmp;
+	char	*temp;
+	char	*buf;
+	ssize_t	b_read;
 
+	buf = malloc(sizeof(char) * (BUFFER_SIZE + 1));
+	if (!buf)
+		return (NULL);
 	b_read = 1;
-	while (b_read > 0)
+	while (b_read > 0 && !ft_strchr(stach, '\n'))
 	{
-		b_read = read(fd, read_buffer, BUFFER_SIZE);
-		if (b_read == -1)
-		{
-			free(s_buffer);
-			return (NULL);
-		}
-		else if (b_read == 0)
+		b_read = read(fd, buf, BUFFER_SIZE);
+		if (b_read < 0)
+			return (free(buf), free(stach), NULL);
+		if (b_read == 0)
 			break ;
-		read_buffer[b_read] = 0;
-		if (!s_buffer)
-			s_buffer = ft_strdup("");
-		tmp = s_buffer;
-		s_buffer = ft_strjoin(tmp, read_buffer);
-		free(tmp);
-		tmp = NULL;
-		if (ft_strchr(read_buffer, '\n'))
-			break ;
+		buf[b_read] = '\0';
+		temp = stach;
+		stach = ft_strjoin(temp, buf);
+		if (!stach)
+			return (free(temp), free(buf), NULL);
+		free(temp);
 	}
-	return (s_buffer);
+	free(buf);
+	return (stach);
 }
 
-static char	*ft_extract(char *line_buffer)
+size_t	ft_search_n(char *str)
 {
-	char	*s_buffer;
-	ssize_t	i;
+	size_t	i;
 
+	if (!str || str[0] == '\0')
+		return (0);
 	i = 0;
-	while (line_buffer[i] != '\n' && line_buffer[i] != '\0')
-		i++;
-	if (line_buffer[i] == 0 || line_buffer[1] == 0)
+	while (str[i] && str[i] != '\n')
+		++i;
+	if (str[i] != '\n')
+		return (0);
+	else if (str[i] == '\n')
+		++i;
+	return (i);
+}
+
+char	*ft_extract(char *stach)
+{
+	char	*res;
+	size_t	n;
+	size_t	i;
+
+	if (!stach || stach[0] == '\0')
 		return (NULL);
-	s_buffer = ft_substr(line_buffer, i + 1, ft_strlen(line_buffer) - i);
-	if (*s_buffer == 0)
+	n = ft_search_n(stach);
+	if (!n)
+		return (ft_strdup(stach));
+	res = malloc(sizeof(char) * (n + 1));
+	if (!res)
+		return (NULL);
+	i = 0;
+	while (i < n)
 	{
-		free(s_buffer);
-		s_buffer = NULL;
+		res[i] = stach[i];
+		++i;
 	}
-	line_buffer[i + 1] = 0;
-	return (s_buffer);
+	res[i] = '\0';
+	return (res);
+}
+
+char	*ft_remaining(char *stach)
+{
+	char	*res;
+	size_t	n;
+	size_t	i;
+
+	if (!stach)
+		return (NULL);
+	n = ft_search_n(stach);
+	if (!n)
+		return (free(stach), NULL);
+	if (ft_strlen(stach) == n)
+		return (free(stach), NULL);
+	res = malloc(sizeof(char) * (ft_strlen(stach) - n + 1));
+	if (!res)
+		return (free(stach), NULL);
+	i = 0;
+	while (stach[n])
+	{
+		res[i] = stach[n];
+		++i;
+		++n;
+	}
+	res[i] = '\0';
+	free(stach);
+	return (res);
 }
 
 char	*get_next_line(int fd)
 {
-	static char	*s_buffer;
+	static char	*stach;
 	char		*line;
-	char		*read_buffer;
 
-	if (fd < 0 || BUFFER_SIZE <= 0 || read(fd, 0, 0) < 0)
-	{
-		free(s_buffer);
-		s_buffer = NULL;
-		read_buffer = NULL;
+	if (fd < 0 || BUFFER_SIZE <= 0)
+		return (free(stach), NULL);
+	stach = ft_read(fd, stach);
+	if (!stach)
 		return (NULL);
-	}
-	read_buffer = (char *)malloc((BUFFER_SIZE + 1) * sizeof(char));
-	if (!read_buffer)
-		return (NULL);
-	line = ft_read(fd, s_buffer, read_buffer);
-	free(read_buffer);
-	read_buffer = NULL;
-	if (!line)
-		return (NULL);
-	s_buffer = ft_extract(line);
+	line = ft_extract(stach);
+	stach = ft_remaining(stach);
 	return (line);
 }
+
+/*
+# include <stdio.h>
+int	main(void)
+{
+	char	*line;
+	int		fd;
+	int		i;
+
+	fd = open("file.txt", O_RDONLY);
+	i = 0;
+
+	//premier appel gnl
+	line = get_next_line(fd);
+	++i;
+	printf("[%d] {%s}\n", i, line);
+	free(line);
+	//premier appel gnl
+	line = get_next_line(fd);
+	++i;
+	printf("[%d] {%s}\n", i, line);
+	free(line);
+	//premier appel gnl
+	line = get_next_line(fd);
+	++i;
+	printf("[%d] {%s}\n", i, line);
+	free(line);
+	//premier appel gnl
+	line = get_next_line(fd);
+	++i;
+	printf("[%d] {%s}\n", i, line);
+	free(line);
+
+	return (EXIT_SUCCESS);
+}
+*/
